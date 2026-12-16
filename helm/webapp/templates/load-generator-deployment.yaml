@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-load-generator
+  namespace: l3l2xn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: python-load-generator
+  template:
+    metadata:
+      labels:
+        app: python-load-generator
+    spec:
+      containers:
+      - name: python-load-generator
+        image: juhaszmarton05/python-backend:1.0
+        env:
+        - name: APP_MODE
+          value: "load-generator"
+        envFrom:
+        - configMapRef:
+            name: load-generator-config
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
