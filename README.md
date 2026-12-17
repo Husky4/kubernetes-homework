@@ -2,7 +2,10 @@
 
 ## 1. Application overview
 
-Brief description of the application and its components.
+Jelen repository egy teljes, Helm segítségével telepíthető Kubernetes appot tartalmaz. Az applikáció célja, hogy egy Nginx frontend segítségével vezérelhető Python backend műveleteit hajtsa végre opcionálisan a felhasználó által paraméterezve. A Python backend megadott ideig hajt végre prímszám számlálást, majd véget ér, és visszaküldi az eredményt. 
+Nginx: a webserver megvalósítása nginx segítségével történik, alapértelmezetten 1 darab replikával. Erre van építve egy `NodePort` service, amely alapértelmezetten a `32500`-as porton keresztül érhető el.
+Python: a CPU intenzív feladat és az info, message, compute és health lekérdezésekhez szolgáltat hátteret. Ez alapértelmezetten az `5000`-es porton érhető el a klaszteren belül, és `ClusterIP` service van építve az alapértelmezetten 2 replikát tartalmazó deployment-re. Ez ki van egészítve egy `HorizontalPodAutoscaler`-rel, amely képes a CPU terhelésnek megfelelően skálázni a podok számát.
+Helm: az applikációt egy Helm chart-on keresztül lehet telepíteni felhasználva a `deploy.sh` fájlt. Paraméterezhető is az app a `values.yaml` fájllal. Ennek teljes menete a dokumentáció későbbi fejezetében kerül kifejtésre.
 
 ## 2. Architecture
 
@@ -17,10 +20,10 @@ Instructions for building the Python image.
 Instructions for deploying the application using the Kubernetes manifests.
 
 ## 5. Load generation
-
-First of all, I applied all the load-generator with it's default values:
+Ebben a feladatban a `load-generator-configmap.yaml` fájl folytonos felülírásával tudtam változtatni a terhelést. Az alábbiakban látható minden egyes szint után a `HPA` állapota.
 
 ### Low load
+Elsőként egy kisebb terhelésnek megfelelő paraméter-együttest választottam. Itt 10s-onként 1s hosszú számítást végezhetett a `load-generator`, egyszerre 1-et.
 
 ```yaml
 REQUEST_INTERVAL: "10"
@@ -32,6 +35,8 @@ CONCURRENT_REQUESTS: "1"
 
 ### Medium load
 
+Ezt követően egy közepes terhelésnek megfelelő paraméter-együttest választottam. Itt 5s-onként 2s hosszú számítást végezhetett a `load-generator`, egyszerre 2-t.
+
 ```yaml
 REQUEST_INTERVAL: "5"
 COMPUTE_DURATION: "2"
@@ -42,6 +47,7 @@ CONCURRENT_REQUESTS: "2"
 
 ### High load
 
+Végül egy nagy terhelésnek megfelelő paraméter-együttest választottam. Itt 1s-onként 5s hosszú számítást végezhetett a `load-generator`, egyszerre 5-öt.
 ```yaml
 REQUEST_INTERVAL: "1"
 COMPUTE_DURATION: "5"
@@ -52,22 +58,18 @@ CONCURRENT_REQUESTS: "5"
 
 ## 6. Resource management
 
-Questions to be explained:
-
-- **6.1. What is the difference between CPU requests and CPU limits?**  
+- **What is the difference between CPU requests and CPU limits?**  
   A különbség az, hogy a CPU requests szolgál egy garantált minimumként a konténerek számára, míg a limits egy abszolút maximumot jelent. Ez alapján dönti el a `kube-scheduler`, melyik node-on fér el a konténer (pod).
-- **6.2. What happens when a container tries to consume more CPU than its limit?**  
+- **What happens when a container tries to consume more CPU than its limit?**  
   CPU throttling esetén az adott konténert szünetelteti a következő 100ms-os periódusig. De nem áll le és nem indul újra, csak lelassul.
-- **6.3. What happens when a container exceeds its memory limit?**  
+- **What happens when a container exceeds its memory limit?**  
   A konténer leállításra kerül. Ez azért van, mert a memória nem korlátozható lassítással, úgy, mint a CPU esetén. Deployment újraindíthatja, azonban ismétlődő leálláskor `CrashLoopBackOff` állapotba kerülhet.
-- **6.4. Why are CPU requests important for HPA?**  
+- **Why are CPU requests important for HPA?**  
   A Horizontal Pod Autoscaling ez alapján tudja meghatározni mikor kell újabb pod-ot indítania. Ha nem lenne megadva a Deploymentben `resources.requests.cpu`, nem tudná kiszámolni a HPA kihasználtságot, így skálázni sem tudna.
-- **6.5. Which component should consume most of the CPU during the high-load experiment?**  
+- **Which component should consume most of the CPU during the high-load experiment?**  
   A `python-backend`, hiszen ez végez CPU intenzív task-okat. A `load-generator` mindössze HTTP kéréseket küld a backend-nek, így ezek végzik a fő munkát. Ezt sikerült is megfigyelnem a `python-backend` pod-ok skálázódásával.
 
 ## 7. HPA
-
-Explanation of the HPA configuration and demonstration of scaling.
 
 A HPA (`python-hpa`) beállításakor követtem a specifikációt: a minimum replikaszámot 2-re, a maximumot 5-re állítottam, 50%-os cél CPU-kihasználtsággal. A szabály a `python-backend` Deploymentre vonatkozik az `l3l2xn` névtérben. A CPU requests adja meg a garantált minimális CPU-erőforrást a konténerek számára, és a HPA is ehhez viszonyítja a tényleges használatot: ha a futó Podok átlagos CPU-fogyasztása meghaladja a CPU requests 50%-át (az alapértelmezett ±10%-os toleranciasáv felett), a HPA felfelé skálázza a replikaszámot. A terhelés csökkenésekor a visszaskálázás az alapértelmezett 5 perces stabilizációs ablak letelte után történik meg. A mellékelt ábrák a három tesztesetet mutatják be.
 
@@ -157,6 +159,10 @@ Amennyiben a Helm telepítve van, feltelepíthető a webapp.
 Az upgrade azonnal megtörtént, ráadásul a korábbi kevesebb podot egészítette ki újabbakkal, ahelyett, hogy mindent leállított volna. Tehát zavartalanul működhetnek azok az objektumok, amelyek eddig is működtek, és újak indulnak, hogy a kívánt állapot (desired state) fenn tudjon maradni az új `values.yaml` mellett is. Egy másik tesztben visszaállítottam a maximum replika számot 5-re, a minimumot 2-re, ekkor törlődtek az újonnan létrejött podok.
 
 ![alt text](./screenshots/helm_downgrade.png)
+
+- `helm uninstall webapp -n l3l2xn` paranccsal pedig letörölhető az app.
+
+![alt text](./screenshots/uninstall_helm.png)
 
 ## 11. Test results
 
