@@ -6,28 +6,29 @@ metadata:
 data:
   nginx.conf: |
     server {
-        listen 80;
-        server_name _;
+      listen 80;
+      resolver kube-dns.kube-system.svc.cluster.local valid=10s ipv6=off;
 
-        location / {
-            root /usr/share/nginx/html;
-            index index.html;
-            try_files $uri $uri/ /index.html;
-        }
+      location / {
+        root /usr/share/nginx/html;
+        index index.html;
+      }
 
-        location /api/ {
-            proxy_pass http://python-backend:5000;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_read_timeout 30s;
-        }
+      location /api/ {
+        set $backend "http://python-backend.{{ .Release.Namespace }}.svc.cluster.local:5000";
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      }
 
-        location /health {
-            access_log off;
-            return 200 "OK\n";
-            add_header Content-Type text/plain;
-        }
+      location /health {
+        set $backend "http://python-backend.{{ .Release.Namespace }}.svc.cluster.local:5000";
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      }
     }
   index.html: |
     <!DOCTYPE html>
