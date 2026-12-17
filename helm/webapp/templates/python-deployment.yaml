@@ -2,12 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: python-backend
-  namespace: l3l2xn
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     matchLabels:
       app: python-backend
-  replicas: 2
+  replicas: {{ .Values.python.replicas }}
   template:
     metadata:
       labels:
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: python-backend
-        image: juhaszmarton05/python-backend:2.0
+        image: {{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}
         ports:
         - containerPort: 5000
         env:
@@ -23,11 +23,11 @@ spec:
           value: "server"
         resources:
           requests:
-            memory: "128Mi"
-            cpu: "100m"
+            memory: {{ .Values.python.resources.requests.memory }}
+            cpu: {{ .Values.python.resources.requests.cpu }}
           limits:
-            memory: "256Mi"
-            cpu: "500m"
+            memory: {{ .Values.python.resources.limits.memory }}
+            cpu: {{ .Values.python.resources.limits.cpu }}
         readinessProbe:
           httpGet:
             path: /health

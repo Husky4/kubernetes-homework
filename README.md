@@ -10,17 +10,17 @@ Low load:
     REQUEST_INTERVAL: "10"
   COMPUTE_DURATION: "1"
   CONCURRENT_REQUESTS: "1"
-![alt text](low_load.png)
+![alt text](./screenshots/low_load.png)
 Medium load: 
     REQUEST_INTERVAL: "5"
   COMPUTE_DURATION: "2"
   CONCURRENT_REQUESTS: "2"
-![alt text](medium_load.png)
+![alt text](./screenshots/medium_load.png)
 High load: 
   REQUEST_INTERVAL: "1"
   COMPUTE_DURATION: "5"
   CONCURRENT_REQUESTS: "5"
-![alt text](high_load.png)
+![alt text](./screenshots/high_load.png)
 6. Resource management: 
 Questions to be explained:
   6.1. What is the difference between CPU requests and CPU limits? A különbség az, hogy a CPU requests szolgál egy garantált minimumként a konténerek számára, míg a limits egy abszolút maximumot jelent. Ez alapján dönti el a kube-scheduler, melyik node-on fér el a konténer (pod).
@@ -31,19 +31,19 @@ Questions to be explained:
 7. HPA: Explanation of the HPA configuration and demonstration of scaling.
 A HPA (python-hpa) beállításakor követtem a specifikációt: a minimum replikaszámot 2-re, a maximumot 5-re állítottam, 50%-os cél CPU-kihasználtsággal. A szabály a python-backend Deploymentre vonatkozik az l3l2xn névtérben. A CPU requests adja meg a garantált minimális CPU-erőforrást a konténerek számára, és a HPA is ehhez viszonyítja a tényleges használatot: ha a futó Podok átlagos CPU-fogyasztása meghaladja a CPU requests 50%-át (az alapértelmezett ±10%-os toleranciasáv felett), a HPA felfelé skálázza a replikaszámot. A terhelés csökkenésekor a visszaskálázás az alapértelmezett 5 perces stabilizációs ablak letelte után történik meg. A mellékelt ábrák a három tesztesetet mutatják be.
 - Experiment A – Minimum replica count
-![alt text](hpa_minimum.png)
+![alt text](./screenshots/hpa_minimum.png)
 - Experiment B – Scale up
-![alt text](hpa_scale_up.png)
+![alt text](./screenshots/hpa_scale_up.png)
 - Experiment C – Scale down
-![alt text](hpa_scale_down.png)
+![alt text](./screenshots/hpa_scale_down.png)
 8. Fault tolerance: Results of deleting and recreating Pods.
 Python backend: http://127.0.0.1:32500/api/info
 Nginx: http://127.0.0.1:32500
 Python backend recovery
-![alt text](python_recovery_1.png)
-![alt text](python_recovery_2.png)
+![alt text](./screenshots/python_recovery_1.png)
+![alt text](./screenshots/python_recovery_2.png)
 Nginx frontend recovery
-![alt text](nginx_recovery.png)
+![alt text](./screenshots/nginx_recovery.png)
 - What is the role of a Deployment?
 A Deployment deklaratívan kezeli az alkalmazás kívánt állapotát: meghatározza, melyik képfájlból (image), milyen erőforrás-beállításokkal és hány példányban fussanak a Podok. A háttérben ReplicaSeteken keresztül gondoskodik a skálázásról, az öngyógyításról, valamint a leállás nélküli frissítésekről és visszaállításokról.
 - What is the role of a ReplicaSet?
@@ -53,8 +53,16 @@ A Service stabil hálózati végpontot és terheléselosztást biztosít egy vag
 - Why does deleting a Pod not permanently break the application?
 Egy Pod törlésekor a Deployment által felügyelt ReplicaSet azonnal észleli, hogy a futó példányszám a kívánt érték alá esett, és elindít egy új Podot a helyére. Eközben a Service automatikusan a többi, még működő Podra irányítja a forgalmat, így az alkalmazás elérhető marad.
 - What happens to the HPA replica count when a Python Pod is deleted?
-A HPA által nyilvántartott kívánt replikaszám nem csökken, csak a ténylegesen futó Podok száma esik vissza átmenetileg eggyel, ezért a ReplicaSet azonnal elindít egy pót-Podot. 
-9. Helm: Instructions for installing, upgrading, and uninstalling the application.
+A HPA által nyilvántartott kívánt replikaszám nem csökken, csak a ténylegesen futó Podok száma esik vissza átmenetileg eggyel, ezért a ReplicaSet azonnal elindít egy pót-Podot.
+9. Configuration and application updates
+- Update Nginx configuration
+![alt text](./screenshots/nginx_recovery.png)
+- Update the Python application
+![alt text](./screenshots/python_recovery_1.png)
+![alt text](./screenshots/python_recovery_2.png)
+- Update load-generator configuration
+![alt text](./screenshots/load-generator_update.png)
+10. Helm: Instructions for installing, upgrading, and uninstalling the application.
 
-10. Test results: Screenshots and terminal outputs demonstrating that the requirements
+11. Test results: Screenshots and terminal outputs demonstrating that the requirements
 have been fulfilled.

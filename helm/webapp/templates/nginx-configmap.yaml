@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: nginx-config
-  namespace: l3l2xn
+  namespace: {{ .Release.Namespace }}
 data:
   nginx.conf: |
     server {
