@@ -2,7 +2,7 @@ set -euo pipefail
 
 RELEASE_NAME="webapp"
 CHART_PATH="./helm/webapp"
-NAMESPACE="webapp"
+NAMESPACE="l3l2xn"
 
 if ! command -v helm &> /dev/null; then
   echo "Error: Helm is not installed. Please install Helm before running this script."
