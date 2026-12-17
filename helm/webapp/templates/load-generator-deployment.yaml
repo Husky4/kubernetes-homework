@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: python-load-generator
-  namespace: l3l2xn
+  namespace: {{ .Release.Namespace }}
 spec:
   replicas: 1
   selector:
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: python-load-generator
-        image: juhaszmarton05/python-backend:1.0
+        image: {{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}
         env:
         - name: APP_MODE
           value: "load-generator"
@@ -24,8 +24,8 @@ spec:
             name: load-generator-config
         resources:
           requests:
-            memory: "64Mi"
-            cpu: "50m"
+            memory: {{ .Values.loadGenerator.resources.requests.memory }}
+            cpu: {{ .Values.loadGenerator.resources.requests.cpu }}
           limits:
-            memory: "128Mi"
-            cpu: "200m"
+            memory: {{ .Values.loadGenerator.resources.limits.memory }}
+            cpu: {{ .Values.loadGenerator.resources.limits.cpu }}

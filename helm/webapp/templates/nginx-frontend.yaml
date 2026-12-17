@@ -2,12 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx-frontend
-  namespace: l3l2xn
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     matchLabels:
       app: nginx-frontend
-  replicas: 1
+  replicas: {{ .Values.nginx.replicas }}
   template:
     metadata:
       labels:
@@ -20,11 +20,11 @@ spec:
         - containerPort: 80
         resources:
           requests:
-            memory: "64Mi"
-            cpu: "50m"
+            memory: {{ .Values.nginx.resources.requests.memory }}
+            cpu: {{ .Values.nginx.resources.requests.cpu }}
           limits:
-            memory: "128Mi"
-            cpu: "250m"
+            memory: {{ .Values.nginx.resources.limits.memory }}
+            cpu: {{ .Values.nginx.resources.limits.cpu }}
         volumeMounts:
         - name: nginx-config-volume
           mountPath: /etc/nginx/conf.d/default.conf
