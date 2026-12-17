@@ -14,7 +14,7 @@ app = Flask(__name__)
 def info():
     msg = {
         "hostname": socket.gethostname(),
-        "version": "1.0",
+        "version": "2.0",
     }
     return jsonify(msg)
 
@@ -22,8 +22,9 @@ def info():
 @app.route("/api/message")
 def message():
     msg = {
-        "message": "Hello from Python Flask!",
-        "application": "Kubernetes homework",
+        "message": "Hello from Python Flask Version 2.0!",
+        "application": "Kubernetes homework 2.0",
+        "version": "2.0",
     }
     return jsonify(msg)
 
@@ -58,6 +59,7 @@ def compute():
         "execution time": round(elapsed, 2),
         "calculation": "prime numbers",
         "result": number_of_primes,
+        "version": "2.0",
     }
     return jsonify(msg)
 
