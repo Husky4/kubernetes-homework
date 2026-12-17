@@ -91,24 +91,24 @@ Az upgrade azonnal megtörtént, ráadásul a korábbi kevesebb podot egészíte
 ![alt text](./screenshots/inspect_backend.png)
 - Inspect resource consumption
 ![alt text](./screenshots/resource_consumption.png)
-- Increase load-generator workload Python CPU utilization increases
-![alt text](./screenshots/)
-- Observe HPA Python replicas increase, up to five
-![alt text](./screenshots/)
-- Reduce generated load Python replicas eventually return to two
-![alt text](./screenshots/)
-- Delete a Python Pod Kubernetes creates a replacement
-![alt text](./screenshots/)
+- Increase load-generator workload
+![alt text](./screenshots/resource_increase.png)
+- Observe HPA
+![alt text](./screenshots/observe_hpa.png)
+- Reduce generated load
+![alt text](./screenshots/reduce_load.png)
+- Delete a Python Pod
+![alt text](./screenshots/delete_python.png)
 - Delete the Nginx Pod Kubernetes creates a replacement
+![alt text](./screenshots/delete_nginx.png)
+- Change a ConfigMap
 ![alt text](./screenshots/)
-- Change a ConfigMap Updated configuration becomes effective
+- Upgrade a Python image
 ![alt text](./screenshots/)
-- Upgrade a Python image Kubernetes performs a rolling update
+- Deploy using Helm
 ![alt text](./screenshots/)
-- Deploy using Helm All resources are installed
+- Upgrade using Helm
 ![alt text](./screenshots/)
-- Upgrade using Helm Configuration changes are applied
-![alt text](./screenshots/)
-- Uninstall using Helm The Helm release is removed
-![alt text](./screenshots/)
+- Uninstall using Helm
+![alt text](./screenshots/uninstall_helm.png)
  
