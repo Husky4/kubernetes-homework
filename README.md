@@ -63,6 +63,52 @@ A HPA által nyilvántartott kívánt replikaszám nem csökken, csak a tényleg
 - Update load-generator configuration
 ![alt text](./screenshots/load-generator_update.png)
 10. Helm: Instructions for installing, upgrading, and uninstalling the application.
-
-11. Test results: Screenshots and terminal outputs demonstrating that the requirements
-have been fulfilled.
+Elsőként létrehoztam a values.yaml fájlt. Ebben helyet kaptak a korábbi manifest fájlok elnevezései alapján a behelyettesítendő értékek. Ezt követően hivatkozások segítségével minden manifest fájlt módosítottam. A deploy.sh fájlban helyet kapott a Helm jelenlétének ellenőrzését végző kód. A következő hibaüzenet jelenik meg, ha nincsen jelen a gépen:
+![alt text](./screenshots/helm_error.png)
+Amennyiben a Helm telepítve van, feltelepíthető a webapp.
+Az applikáció installálásának menete
+- helm lint ./helm/webapp paranccsal a megfelelő fájlok meglétének ellenőrzése
+- helm template webapp ./helm/webapp --namespace l3l2xn a teljes behelyettesítés  vizsgálata minden manifest fájlban.
+./deploy.sh indítása
+- helm status webapp -n l3l2xn státuszellenőrzés
+![alt text](./screenshots/helm_status.png)
+- helm list -n l3l2xn alapadatok listázása. Itt látszik, hogy "webapp" lett a neve és az "l3l2xn" névtérben jött létre, valamint a státusza "deployed"
+![alt text](./screenshots/helm_list.png)
+- A values.yaml módosítása és helm upgrade pedig így zajlott. Itt a minimum replikaszámot 5-re módosítottam, így tehát alacsony terhelés esetén is létrejött 5 darab pod a python-backend podokból.
+![alt text](./screenshots/helm_upgrade.png)
+Az upgrade azonnal megtörtént, ráadásul a korábbi kevesebb podot egészítette ki újabbakkal, ahelyett, hogy mindent leállított volna. Tehát zavartalanul működhetnek azok az objektumok, amelyek eddig is működtek, és újak indulnak, hogy a kívánt állapot (desired state) fenn tudjon maradni az új values.yaml mellett is. Egy másik tesztben visszaállítottam a maximum replika számot 5-re, a minimumot 2-re, ekkor törlődtek az újonnan létrejött podok.
+![alt text](./screenshots/helm_downgrade.png)
+11. Test results
+- Access the frontend
+![alt text](./screenshots/access_frontend.png)
+- Call /api/message
+![alt text](./screenshots/message.png)
+- Call /api/info repeatedly
+![alt text](./screenshots/message_repeat.png)
+- Call /api/compute
+![alt text](./screenshots/compute.png)
+- Inspect backend replicas
+![alt text](./screenshots/inspect_backend.png)
+- Inspect resource consumption
+![alt text](./screenshots/resource_consumption.png)
+- Increase load-generator workload Python CPU utilization increases
+![alt text](./screenshots/)
+- Observe HPA Python replicas increase, up to five
+![alt text](./screenshots/)
+- Reduce generated load Python replicas eventually return to two
+![alt text](./screenshots/)
+- Delete a Python Pod Kubernetes creates a replacement
+![alt text](./screenshots/)
+- Delete the Nginx Pod Kubernetes creates a replacement
+![alt text](./screenshots/)
+- Change a ConfigMap Updated configuration becomes effective
+![alt text](./screenshots/)
+- Upgrade a Python image Kubernetes performs a rolling update
+![alt text](./screenshots/)
+- Deploy using Helm All resources are installed
+![alt text](./screenshots/)
+- Upgrade using Helm Configuration changes are applied
+![alt text](./screenshots/)
+- Uninstall using Helm The Helm release is removed
+![alt text](./screenshots/)
+ 

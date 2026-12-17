@@ -6,7 +6,6 @@ metadata:
 data:
   APP_MODE: "load-generator"
   BACKEND_URL: "http://python-backend:5000"
-  BACKEND_URL: {{ .Values.loadGenerator.config.backendUrl | quote }}
   REQUEST_INTERVAL: {{ .Values.loadGenerator.config.requestInterval | quote }}
   COMPUTE_DURATION: {{ .Values.loadGenerator.config.computeDuration | quote }}
   CONCURRENT_REQUESTS: {{ .Values.loadGenerator.config.concurrentRequests | quote }}
