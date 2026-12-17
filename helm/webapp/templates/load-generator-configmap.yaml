@@ -6,6 +6,6 @@ metadata:
 data:
   APP_MODE: "load-generator"
   BACKEND_URL: "http://python-backend:5000"
-  REQUEST_INTERVAL: "1"
-  COMPUTE_DURATION: "5"
-  CONCURRENT_REQUESTS: "3"
+  REQUEST_INTERVAL: "15"
+  COMPUTE_DURATION: "1"
+  CONCURRENT_REQUESTS: "1"

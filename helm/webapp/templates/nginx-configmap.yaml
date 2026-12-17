@@ -34,7 +34,7 @@ data:
     <html lang="hu">
     <head>
       <meta charset="UTF-8">
-      <title>Kubernetes Homework</title>
+      <title>Kubernetes Homework 2.0</title>
       <style>
         body {
           background: #fff;
@@ -55,7 +55,7 @@ data:
       </style>
     </head>
     <body>
-      <h1>Kubernetes Homework</h1>
+      <h1>Kubernetes Homework 2.0</h1>
 
       <div>
         <button onclick="getApi('/api/info', 'info')">GET /api/info</button><br>
