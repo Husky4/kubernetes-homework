@@ -27,6 +27,7 @@ A projekt összes `.yaml` manifest fájlja megtalálható a `kubernetes-homework
 Ekkor minden objektum létrejön egymás után. Az működés sikeressége ellenőrizhető a következőképpen:
 - `kubectl get pods -n l3l2xn`
 Amennyiben a podok lassabban, vagy egyáltalán nem jönnek létre, előfordulhat, hogy túlterhelt a klaszter (emiatt kényszerültem én is saját `k3s` klaszterben dolgozni).
+A Helm chart teljes elkészítése után a `kubectl` parancsokat megelőzően szükség van a `helm template webapp ./helm/webapp --namespace l3l2xn` parancsra, amennyiben tisztán `deploy.sh` nélkül szándékozna a felhasználó telepíteni.
 
 ## 5. Load generation
 Ebben a feladatban a `load-generator-configmap.yaml` fájl folytonos felülírásával tudtam változtatni a terhelést. Az alábbiakban látható minden egyes szint után a `HPA` állapota.
@@ -122,20 +123,17 @@ A HPA (`python-hpa`) beállításakor követtem a specifikációt: a minimum rep
 
 ### Update Nginx configuration
 
-![alt text](./screenshots/nginx_recovery.png)
+![alt text](./screenshots/update_nginx.png)
 
 ### Update the Python application
 
-![alt text](./screenshots/python_recovery_1.png)
-![alt text](./screenshots/python_recovery_2.png)
+![alt text](./screenshots/update_python.png)
 
 ### Update load-generator configuration
 
 ![alt text](./screenshots/load-generator_update.png)
 
 ## 10. Helm
-
-Instructions for installing, upgrading, and uninstalling the application.
 
 Elsőként létrehoztam a `values.yaml` fájlt. Ebben helyet kaptak a korábbi manifest fájlok elnevezései alapján a behelyettesítendő értékek. Ezt követően hivatkozások segítségével minden manifest fájlt módosítottam. A `deploy.sh` fájlban helyet kapott a Helm jelenlétének ellenőrzését végző kód. A következő hibaüzenet jelenik meg, ha nincsen jelen a gépen:
 
@@ -164,7 +162,8 @@ Az upgrade azonnal megtörtént, ráadásul a korábbi kevesebb podot egészíte
 
 ![alt text](./screenshots/helm_downgrade.png)
 
-- `helm uninstall webapp -n l3l2xn` paranccsal pedig letörölhető az app.
+- `helm uninstall webapp -n l3l2xn` paranccsal letörölhető az app.
+Ekkor a létrehozott névtér nem törlődik, hiszen az a `deploy.sh`-ban lett létrehozva a `--create-namespace` opcióval. A névtér megléte a `kubectl get namespaces` parancs segítségével ellenőrizhető. Minden más objektum egytől egyig törlődik, beleértve a Podokat, Deployment-eket, Service-eket, ConfigMap-eket és a HPA-t.
 
 ![alt text](./screenshots/uninstall_helm.png)
 
