@@ -9,15 +9,24 @@ Helm: az applikációt egy Helm chart-on keresztül lehet telepíteni felhaszná
 
 ## 2. Architecture
 
-Diagram showing the application components and their communication.
+![alt text](./screenshots/Kubernetes-homework.png)
 
 ## 3. Docker image creation
 
-Instructions for building the Python image.
+A Docker képfájl elkészítéséhez a mellékelt Dockerfile, és az alábbi parancsok voltak szükségesek.
+- `docker build -t python-backend .`
+- `docker tag python-backend juhaszmarton05/python-backend:1.0`
+- `docker push juhaszmarton05/python-backend:1.0`
+Ezen lépésekkel a kész képfájl előállt a nyilvános repositoryban, és behúzható bármely projekhez. A későbbi, Helm chart segítségével történő telepítés során látható ennek sikeressége.
 
 ## 4. Kubernetes deployment
 
-Instructions for deploying the application using the Kubernetes manifests.
+A projekt összes `.yaml` manifest fájlja megtalálható a `kubernetes-homework/helm/webapp/templates` könyvtárban. Itt testreszabható a működés (névterek, erőforrások, portok, stb.) a configmap fájlok módosításával (később a Helm használata miatt a `values.yaml` fájllal). A fájlok segítségével egyesével is üzembe helyezhetőek a Kubernetes objektumok, de a legegyszerűbb módszer a következő, feltételezve, hogy a felhasználó terminálja a repository gyökerében van.
+- `cd ./helm/webapp/templates`
+- `kubectl apply -f .`
+Ekkor minden objektum létrejön egymás után. Az működés sikeressége ellenőrizhető a következőképpen:
+- `kubectl get pods -n l3l2xn`
+Amennyiben a podok lassabban, vagy egyáltalán nem jönnek létre, előfordulhat, hogy túlterhelt a klaszter (emiatt kényszerültem én is saját `k3s` klaszterben dolgozni).
 
 ## 5. Load generation
 Ebben a feladatban a `load-generator-configmap.yaml` fájl folytonos felülírásával tudtam változtatni a terhelést. Az alábbiakban látható minden egyes szint után a `HPA` állapota.
@@ -86,11 +95,6 @@ A HPA (`python-hpa`) beállításakor követtem a specifikációt: a minimum rep
 ![alt text](./screenshots/hpa_scale_down.png)
 
 ## 8. Fault tolerance
-
-Results of deleting and recreating Pods.
-
-- **Python backend:** `http://127.0.0.1:32500/api/info`
-- **Nginx:** `http://127.0.0.1:32500`
 
 ### Python backend recovery
 
@@ -186,15 +190,15 @@ Az upgrade azonnal megtörtént, ráadásul a korábbi kevesebb podot egészíte
   ![alt text](./screenshots/reduce_load.png)
 - **Delete a Python Pod**  
   ![alt text](./screenshots/delete_python.png)
-- **Delete the Nginx Pod Kubernetes creates a replacement**  
+- **Delete the Nginx Pod**
   ![alt text](./screenshots/delete_nginx.png)
 - **Change a ConfigMap**  
-  ![alt text](./screenshots/)
+  ![alt text](./screenshots/load-generator_update.png)
 - **Upgrade a Python image**  
-  ![alt text](./screenshots/)
+  ![alt text](./screenshots/update_python.png)
 - **Deploy using Helm**  
-  ![alt text](./screenshots/)
+  ![alt text](./screenshots/helm_deploy.png)
 - **Upgrade using Helm**  
-  ![alt text](./screenshots/)
+  ![alt text](./screenshots/helm_upgrade.png)
 - **Uninstall using Helm**  
   ![alt text](./screenshots/uninstall_helm.png)
