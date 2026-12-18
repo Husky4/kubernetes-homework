@@ -17,6 +17,7 @@ A Docker képfájl elkészítéséhez a mellékelt Dockerfile, és az alábbi pa
 - `docker build -t python-backend .`
 - `docker tag python-backend juhaszmarton05/python-backend:1.0`
 - `docker push juhaszmarton05/python-backend:1.0`
+
 Ezen lépésekkel a kész képfájl előállt a nyilvános repositoryban, és behúzható bármely projekhez. A későbbi, Helm chart segítségével történő telepítés során látható ennek sikeressége.
 
 ## 4. Kubernetes deployment
@@ -24,8 +25,11 @@ Ezen lépésekkel a kész képfájl előállt a nyilvános repositoryban, és be
 A projekt összes `.yaml` manifest fájlja megtalálható a `kubernetes-homework/helm/webapp/templates` könyvtárban. Itt testreszabható a működés (névterek, erőforrások, portok, stb.) a configmap fájlok módosításával (később a Helm használata miatt a `values.yaml` fájllal). A fájlok segítségével egyesével is üzembe helyezhetőek a Kubernetes objektumok, de a legegyszerűbb módszer a következő, feltételezve, hogy a felhasználó terminálja a repository gyökerében van.
 - `cd ./helm/webapp/templates`
 - `kubectl apply -f .`
+
 Ekkor minden objektum létrejön egymás után. Az működés sikeressége ellenőrizhető a következőképpen:
+
 - `kubectl get pods -n l3l2xn`
+
 Amennyiben a podok lassabban, vagy egyáltalán nem jönnek létre, előfordulhat, hogy túlterhelt a klaszter (emiatt kényszerültem én is saját `k3s` klaszterben dolgozni).
 A Helm chart teljes elkészítése után a `kubectl` parancsokat megelőzően szükség van a `helm template webapp ./helm/webapp --namespace l3l2xn` parancsra, amennyiben tisztán `deploy.sh` nélkül szándékozna a felhasználó telepíteni.
 
@@ -77,7 +81,7 @@ CONCURRENT_REQUESTS: "5"
 - **Why are CPU requests important for HPA?**  
   A Horizontal Pod Autoscaling ez alapján tudja meghatározni mikor kell újabb pod-ot indítania. Ha nem lenne megadva a Deploymentben `resources.requests.cpu`, nem tudná kiszámolni a HPA kihasználtságot, így skálázni sem tudna.
 - **Which component should consume most of the CPU during the high-load experiment?**  
-  A `python-backend`, hiszen ez végez CPU intenzív task-okat. A `load-generator` mindössze HTTP kéréseket küld a backend-nek, így ezek végzik a fő munkát. Ezt sikerült is megfigyelnem a `python-backend` pod-ok skálázódásával.
+  A `python-backend`, hiszen ez végez CPU intenzív task-okat. A `load-generator` mindössze HTTP kéréseket küld a backend-eknek, így ezek végzik a fő munkát. Ezt sikerült is megfigyelnem a `python-backend` pod-ok skálázódásával.
 
 ## 7. HPA
 
@@ -143,14 +147,14 @@ Amennyiben a Helm telepítve van, feltelepíthető a webapp.
 
 ### Az applikáció installálásának menete
 
-- `helm lint ./helm/webapp` paranccsal a megfelelő fájlok meglétének ellenőrzése
+- `helm lint ./helm/webapp` paranccsal a megfelelő fájlok meglétének ellenőrzése.
 - `helm template webapp ./helm/webapp --namespace l3l2xn` a teljes behelyettesítés vizsgálata minden manifest fájlban.
-- `./deploy.sh` indítása
-- `helm status webapp -n l3l2xn` státuszellenőrzés
+- `./deploy.sh` indítása.
+- `helm status webapp -n l3l2xn` státuszellenőrzés.
 
 ![alt text](./screenshots/helm_status.png)
 
-- `helm list -n l3l2xn` alapadatok listázása. Itt látszik, hogy "webapp" lett a neve és az "l3l2xn" névtérben jött létre, valamint a státusza "deployed"
+- `helm list -n l3l2xn` alapadatok listázása. Itt látszik, hogy "webapp" lett a neve és az "l3l2xn" névtérben jött létre, valamint a státusza "deployed".
 
 ![alt text](./screenshots/helm_list.png)
 
@@ -163,7 +167,7 @@ Az upgrade azonnal megtörtént, ráadásul a korábbi kevesebb podot egészíte
 ![alt text](./screenshots/helm_downgrade.png)
 
 - `helm uninstall webapp -n l3l2xn` paranccsal letörölhető az app.
-Ekkor a létrehozott névtér nem törlődik, hiszen az a `deploy.sh`-ban lett létrehozva a `--create-namespace` opcióval. A névtér megléte a `kubectl get namespaces` parancs segítségével ellenőrizhető. Minden más objektum egytől egyig törlődik, beleértve a Podokat, Deployment-eket, Service-eket, ConfigMap-eket és a HPA-t.
+Ekkor a létrehozott névtér nem törlődik, hiszen az a `deploy.sh`-ban lett létrehozva a `--create-namespace` opcióval. A névtér megléte a `kubectl get namespaces` parancs segítségével ellenőrizhető. Minden más objektum egytől egyig törlődik, beleértve a Podokat, Deployment-eket, Service-eket, ConfigMap-eket, és a HPA-t.
 
 ![alt text](./screenshots/uninstall_helm.png)
 
